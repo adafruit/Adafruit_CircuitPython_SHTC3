@@ -191,8 +191,6 @@ class SHTC3:
         """both `temperature` and `relative_humidity`, read simultaneously"""
 
         self.sleeping = False
-        temperature = None
-        humidity = None
         # send correct command for the current power state
         if self.low_power:
             self._write_command(_SHTC3_LOWPOW_MEAS_TFIRST)
@@ -214,7 +212,8 @@ class SHTC3:
 
         # check CRC of bytes
         if temp_crc != self._crc8(temp_data) or humidity_crc != self._crc8(humidity_data):
-            return (temperature, humidity)
+            self.sleeping = True
+            raise RuntimeError("Invalid CRC calculated")
 
         # decode data into human values:
         # convert bytes into 16-bit signed integer
